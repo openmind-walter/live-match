@@ -1,4 +1,4 @@
-type MatchState = 'off' | 'resume';
+export type MatchState = 'off' | 'resume';
 export interface SBLiveMatch {
     MatchID: number;
     Channel: string;

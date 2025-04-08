@@ -2,10 +2,10 @@ import { Injectable, OnModuleInit } from '@nestjs/common';
 import { CacheService } from 'src/cache/cache.service';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
-import { SBLiveMatch, SBLiveMatchResponse } from './model/sbLiveMatch';
 import { LoggerService } from 'src/common/services/logger.service';
 import { CachedKeys } from 'src/common/utlities/cachedKeys';
 import { Cron } from '@nestjs/schedule';
+import { SBLiveMatch, SBLiveMatchResponse } from './model/sbliveMatch';
 
 const PROVIDER = 'SB';
 @Injectable()
