@@ -19,7 +19,7 @@ pool:
 steps:
   - checkout: self
   - script: |
-      cd live-match
+      #cd live-match
       SHORT_COMMIT=$(git rev-parse --short HEAD)
       echo "##vso[task.setvariable variable=SHORT_COMMIT]$SHORT_COMMIT"
       repo_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
