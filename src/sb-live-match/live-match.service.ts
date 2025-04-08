@@ -2,36 +2,37 @@ import { Injectable, OnModuleInit } from '@nestjs/common';
 import { CacheService } from 'src/cache/cache.service';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
-import { SBLiveMatch, SBLiveMatchResponse } from './model/sbliveMatch';
+import { SBLiveMatch, SBLiveMatchResponse } from './model/sbLiveMatch';
 import { LoggerService } from 'src/common/services/logger.service';
 import { CachedKeys } from 'src/common/utlities/cachedKeys';
 import { Cron } from '@nestjs/schedule';
 
 const PROVIDER = 'SB';
 @Injectable()
-export class SbLiveMatchService implements OnModuleInit {
+export class LiveMatchService implements OnModuleInit {
     constructor(
         private configService: ConfigService,
         private cacheService: CacheService,
         private loggerService: LoggerService,
     ) { }
     onModuleInit() {
-    setInterval(() => {
-        this.updateSbLiveMatchCache();
-    }, 30000);
+        setInterval(() => {
+            this.updateSbLiveMatchCache();
+        }, 30000);
     }
 
 
     async updateSbLiveMatchCache() {
         try {
             const sbLiveMatches = await this.getSBLiveMatch();
+
             if (sbLiveMatches.length > 0) {
                 const liveMatchKey = this.configService.get<string>('liveMatchKey');
                 const dragonflyClient = this.configService.get<string>('dragonflyClient');
                 if (!liveMatchKey || !dragonflyClient) {
                     this.loggerService.error(
                         'Configuration keys liveMatchKey or dragonflyClient are missing',
-                        SbLiveMatchService.name,
+                        LiveMatchService.name,
                     );
                     return;
                 }
@@ -51,7 +52,7 @@ export class SbLiveMatchService implements OnModuleInit {
         } catch (error) {
             this.loggerService.error(
                 `Failed to update SB Live Match cache: ${error.message}`,
-                SbLiveMatchService.name,
+                LiveMatchService.name,
             );
         }
     }
@@ -61,11 +62,10 @@ export class SbLiveMatchService implements OnModuleInit {
     async getSBLiveMatch(): Promise<SBLiveMatch[]> {
         try {
             const url = this.configService.get<string>('SB_LIVE_MATCH_URL');
-            console.log(url)
             if (!url) {
                 this.loggerService.error(
                     'SB_LIVE_MATCH_URL is not defined in the configuration',
-                    SbLiveMatchService.name,
+                    LiveMatchService.name,
                 );
                 return [];
             }
@@ -74,7 +74,7 @@ export class SbLiveMatchService implements OnModuleInit {
             if (!sBLiveMatchResponse?.data?.getMatches) {
                 this.loggerService.error(
                     'No matches found in the SB Live Match response',
-                    SbLiveMatchService.name,
+                    LiveMatchService.name,
                 );
                 return [];
             }
@@ -83,7 +83,7 @@ export class SbLiveMatchService implements OnModuleInit {
         } catch (error) {
             this.loggerService.error(
                 `Failed to get SB Live Match: ${error.message}`,
-                SbLiveMatchService.name,
+                LiveMatchService.name,
             );
             return [];
         }
@@ -98,7 +98,7 @@ export class SbLiveMatchService implements OnModuleInit {
             if (!liveMatchKey || !dragonflyClient) {
                 this.loggerService.error(
                     'Configuration keys liveMatchKey or dragonflyClient are missing',
-                    SbLiveMatchService.name,
+                    LiveMatchService.name,
                 );
                 return;
             }
@@ -122,14 +122,17 @@ export class SbLiveMatchService implements OnModuleInit {
             await this.cacheService.executePipeline(pipeline);
             this.loggerService.info(
                 'Successfully deleted old SB Live Match cache entries',
-                SbLiveMatchService.name,
+                LiveMatchService.name,
             );
         } catch (error) {
             this.loggerService.error(
                 `Failed to delete old SB Live Match cache: ${error.message}`,
-                SbLiveMatchService.name,
+                LiveMatchService.name,
             );
         }
     }
+
+
+
 
 }
