@@ -1,3 +1,7 @@
+if (process.env.SENTRY_ENABLED === 'true') {
+  import('./common/instrument');
+}
+
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import {
