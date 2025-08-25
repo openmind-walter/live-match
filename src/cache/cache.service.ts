@@ -7,12 +7,12 @@ export class CacheService implements OnModuleDestroy {
 
   constructor(private configService: ConfigService) {
     this.initializeClient(
-      this.configService.get<string>('dragonflyClient'),
-      this.configService.get<string>('DRAGONFLY_URL'),
+      this.configService.get<string>('redisBeClinet'),
+      this.configService.get<string>('REDIS_BE_URL'),
     );
     this.initializeClient(
-      this.configService.get<string>('dragonflyPubClient'),
-      this.configService.get<string>('DRAGONFLY_URL'),
+      this.configService.get<string>('redisBeClinet'),
+      this.configService.get<string>('REDIS_BE_URL'),
     );
   }
 
@@ -140,8 +140,7 @@ export class CacheService implements OnModuleDestroy {
     }
   }
 
-  async hkeys(client,key)
-  {
+  async hkeys(client, key) {
     const redis = this.getClient(client);
     if (redis) {
       return await redis.hkeys(key);

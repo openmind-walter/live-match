@@ -28,15 +28,15 @@ export class LiveMatchService implements OnModuleInit {
 
             if (sbLiveMatches.length > 0) {
                 const liveMatchKey = this.configService.get<string>('liveMatchKey');
-                const dragonflyClient = this.configService.get<string>('dragonflyClient');
-                if (!liveMatchKey || !dragonflyClient) {
+                const redisBeClient = this.configService.get<string>('redisBeClinet');
+                if (!liveMatchKey || !redisBeClient) {
                     this.loggerService.error(
-                        'Configuration keys liveMatchKey or dragonflyClient are missing',
+                        'Configuration keys liveMatchKey or redis BE are missing',
                         LiveMatchService.name,
                     );
                     return;
                 }
-                const pipeline = this.cacheService.pipeline(dragonflyClient);
+                const pipeline = this.cacheService.pipeline(redisBeClient);
                 const updateAt = new Date().toISOString();
                 sbLiveMatches.forEach((match) => {
                     const field = CachedKeys.getLiveMatchEventHashField(PROVIDER, match.MatchID);
@@ -94,22 +94,22 @@ export class LiveMatchService implements OnModuleInit {
     async deleteOldLiveMatchCache() {
         try {
             const liveMatchKey = this.configService.get<string>('liveMatchKey');
-            const dragonflyClient = this.configService.get<string>('dragonflyClient');
-            if (!liveMatchKey || !dragonflyClient) {
+            const redisBeClient = this.configService.get<string>('redisBeClinet');
+            if (!liveMatchKey || !redisBeClient) {
                 this.loggerService.error(
-                    'Configuration keys liveMatchKey or dragonflyClient are missing',
+                    'Configuration keys liveMatchKey or redis BE are missing',
                     LiveMatchService.name,
                 );
                 return;
             }
 
-            const fields = await this.cacheService.hkeys(dragonflyClient, liveMatchKey);
+            const fields = await this.cacheService.hkeys(redisBeClient, liveMatchKey);
             const now = new Date();
             const twoDaysAgo = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000);
 
-            const pipeline = this.cacheService.pipeline(dragonflyClient);
+            const pipeline = this.cacheService.pipeline(redisBeClient);
             for (const field of fields) {
-                const value = await this.cacheService.hGet(dragonflyClient, liveMatchKey, field);
+                const value = await this.cacheService.hGet(redisBeClient, liveMatchKey, field);
                 if (value) {
                     const parsedValue = JSON.parse(value);
                     const updateAt = new Date(parsedValue.updateAt);
